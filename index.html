@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math-Dali! Key Stage 4 Math Drill Companion</title>
+    <!-- Tailwind CSS CDN for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Outfit:wght@100..900&display=swap');
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle, #f3f4f6 0%, #e5e7eb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-kids {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Glassmorphism card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Soft pulsing animation for the play button */
+        @keyframes custom-pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 4px 30px rgba(59, 130, 246, 0.6); }
+        }
+        
+        .pulse-btn {
+            animation: custom-pulse 2s infinite;
+        }
+
+        /* Confetti canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 md:p-8">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- MAIN CONTAINER -->
+    <div class="w-full max-w-3xl glass-card rounded-3xl p-6 md:p-10 transition-all duration-500 ease-in-out relative overflow-hidden">
+        
+        <!-- ================= LANDING PAGE ================= -->
+        <div id="landing-page" class="space-y-8 block">
+            <!-- Header section -->
+            <div class="text-center space-y-3">
+                <div class="inline-flex items-center justify-center bg-blue-100 text-blue-600 rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide uppercase">
+                    🎓 Key Stage 4 Classroom Tool
+                </div>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-slate-800 font-kids tracking-tight">
+                    Math-<span class="text-blue-600">Dali!</span>
+                </h1>
+                <p class="text-slate-600 font-medium text-base md:text-lg max-w-lg mx-auto">
+                    Isang mabilis at interactive na mental math drill application na espesyal na idinisenyo para sa Grade 9 at Grade 10 teachers.
+                </p>
+            </div>
+
+            <!-- How it works guide -->
+            <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-5 space-y-3">
+                <h3 class="text-sm font-bold text-blue-800 uppercase tracking-wider flex items-center gap-2">
+                    💡 Paano ito Gamitin sa Klase:
+                </h3>
+                <ul class="text-slate-700 text-sm space-y-2 list-disc list-inside">
+                    <li>I-project ang screen na ito sa harap ng inyong silid-aralan.</li>
+                    <li>Pumili ng <strong>Operasyon</strong> at angkop na <strong>Difficulty Level</strong> para sa inyong paksa.</li>
+                    <li>I-type ang sagot ng mag-aaral o hayaan silang lumapit upang sumagot!</li>
+                    <li>Gayahin ang tunay na laro na may masayang motibasyon, mga tunog, at confetti!</li>
+                </ul>
+            </div>
+
+            <!-- Configurations Form -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                <!-- Operation Selection -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-bold text-slate-700 uppercase tracking-wide">Piliin ang Operasyon:</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="selectOperation('addition', this)" class="op-btn py-3 px-4 rounded-xl border-2 border-slate-200 text-slate-700 font-semibold text-sm hover:border-blue-500 hover:bg-blue-50 transition flex items-center justify-center gap-2 bg-white">
+                            ➕ Addition
+                        </button>
+                        <button type="button" onclick="selectOperation('subtraction', this)" class="op-btn py-3 px-4 rounded-xl border-2 border-slate-200 text-slate-700 font-semibold text-sm hover:border-blue-500 hover:bg-blue-50 transition flex items-center justify-center gap-2 bg-white">
+                            ➖ Subtraction
+                        </button>
+                        <button type="button" onclick="selectOperation('multiplication', this)" class="op-btn py-3 px-4 rounded-xl border-2 border-slate-200 text-slate-700 font-semibold text-sm hover:border-blue-500 hover:bg-blue-50 transition flex items-center justify-center gap-2 bg-white">
+                            ✖️ Multiplication
+                        </button>
+                        <button type="button" onclick="selectOperation('division', this)" class="op-btn py-3 px-4 rounded-xl border-2 border-slate-200 text-slate-700 font-semibold text-sm hover:border-blue-500 hover:bg-blue-50 transition flex items-center justify-center gap-2 bg-white">
+                            ➗ Division
+                        </button>
+                    </div>
+                    <button type="button" onclick="selectOperation('mixed', this)" class="op-btn w-full py-3 px-4 rounded-xl border-2 border-slate-200 text-slate-700 font-semibold text-sm hover:border-blue-500 hover:bg-blue-50 transition flex items-center justify-center gap-2 bg-white">
+                        🔀 Mixed Operations
+                    </button>
+                </div>
+
+                <!-- Difficulty selection -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-bold text-slate-700 uppercase tracking-wide">Antas ng Hirap (Difficulty):</label>
+                    <div class="flex flex-col gap-2">
+                        <button type="button" onclick="selectDifficulty('easy', this)" class="diff-btn py-3 px-4 rounded-xl border-2 border-slate-200 text-slate-700 font-semibold text-sm text-left hover:border-green-500 hover:bg-green-50 transition flex items-center justify-between bg-white">
+                            <span>🟢 Easy (Madali)</span>
+                            <span class="text-xs text-slate-500 font-normal">2-Digit mental math, tables to 15</span>
+                        </button>
+                        <button type="button" onclick="selectDifficulty('average', this)" class="diff-btn py-3 px-4 rounded-xl border-2 border-slate-200 text-slate-700 font-semibold text-sm text-left hover:border-amber-500 hover:bg-amber-50 transition flex items-center justify-between bg-white">
+                            <span>🟡 Average (Katamtaman)</span>
+                            <span class="text-xs text-slate-500 font-normal">3-Digit addition, 2-Digit multiplication</span>
+                        </button>
+                        <button type="button" onclick="selectDifficulty('difficult', this)" class="diff-btn py-3 px-4 rounded-xl border-2 border-slate-200 text-slate-700 font-semibold text-sm text-left hover:border-red-500 hover:bg-red-50 transition flex items-center justify-between bg-white">
+                            <span>🔴 Difficult (Mahirap)</span>
+                            <span class="text-xs text-slate-500 font-normal">Signed integers, decimals, complex divisions</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Start Drill Button -->
+            <div class="flex flex-col items-center justify-center pt-4">
+                <button onclick="startDrill()" id="start-btn" class="pulse-btn bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg px-10 py-5 rounded-2xl transition duration-300 flex items-center gap-3 shadow-lg hover:shadow-xl transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    Simulan ang Drill!
+                </button>
+                <p id="validation-warning" class="text-red-500 text-sm font-semibold mt-3 hidden">⚠️ Mangyaring pumili ng Operasyon at Antas ng Hirap bago magsimula.</p>
+            </div>
+        </div>
+
+        <!-- ================= DRILL SCREEN ================= -->
+        <div id="drill-page" class="space-y-8 hidden">
+            <!-- Drill Header/Stats -->
+            <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 gap-4">
+                <button onclick="goBackToLanding()" class="text-slate-500 hover:text-slate-800 font-semibold text-sm flex items-center gap-1">
+                    ⬅️ Bumalik sa Home
+                </button>
+                <div class="flex items-center gap-4 text-sm font-bold text-slate-700">
+                    <div class="bg-blue-50 px-3.5 py-1.5 rounded-full border border-blue-100 flex items-center gap-1.5">
+                        ⭐ Iskor: <span id="score-display" class="text-blue-600 text-base">0 / 0</span>
+                    </div>
+                    <div id="timer-badge" class="bg-amber-50 px-3.5 py-1.5 rounded-full border border-amber-100 flex items-center gap-1.5">
+                        ⏱️ Oras: <span id="timer-display" class="text-amber-700 text-base">0s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Equation Display Area -->
+            <div class="text-center py-6 relative">
+                <div id="equation-display" class="text-6xl md:text-7xl font-extrabold text-slate-800 tracking-tight font-kids py-4">
+                    -- + -- = ?
+                </div>
+                <!-- Mini indicators -->
+                <div class="flex justify-center gap-2 mt-2">
+                    <span id="badge-op" class="bg-slate-100 text-slate-600 text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider">Operation</span>
+                    <span id="badge-diff" class="bg-slate-100 text-slate-600 text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider">Difficulty</span>
+                </div>
+            </div>
+
+            <!-- Feedback Alert Zone -->
+            <div id="feedback-zone" class="min-h-[50px] flex items-center justify-center text-center transition-all duration-300">
+                <!-- Will be dynamically updated with Correct/Wrong alerts -->
+                <div id="feedback-placeholder" class="text-slate-400 italic text-sm">I-type ang iyong sagot at i-click ang Submit o pindutin ang Enter.</div>
+            </div>
+
+            <!-- Answer Submission Form -->
+            <div class="max-w-md mx-auto">
+                <form id="answer-form" onsubmit="handleAnswerSubmit(event)" class="space-y-4">
+                    <div class="relative">
+                        <input type="text" id="answer-input" autocomplete="off" placeholder="I-type ang sagot..." 
+                               class="w-full text-center text-2xl md:text-3xl font-bold py-4 px-6 rounded-2xl border-4 border-slate-200 focus:border-blue-500 focus:ring-0 outline-none transition duration-150 ease-in-out bg-white text-slate-800" />
+                        <span id="decimal-indicator" class="hidden absolute right-4 top-1/2 transform -translate-y-1/2 bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-lg font-bold">Rounding: 2 Decimals</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="submit" id="submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-6 rounded-xl shadow-md hover:shadow-lg transition duration-200 flex items-center justify-center gap-2">
+                            ✔️ Submit
+                        </button>
+                        <button type="button" onclick="nextQuestion()" id="next-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-xl shadow-md hover:shadow-lg transition duration-200 flex items-center justify-center gap-2">
+                            ⏭️ Susunod
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Math helper or formula sheet toggle -->
+            <div class="text-center pt-2">
+                <p class="text-xs text-slate-400">💡 Tip para sa Guro: Pindutin ang <span class="bg-slate-200 px-1.5 py-0.5 rounded font-mono font-bold text-slate-600">Enter</span> para sa mas mabilis na pag-drill.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // Setup State Variables
+        let selectedOp = null;
+        let selectedDiff = null;
+        let currentQuestion = {
+            num1: 0,
+            num2: 0,
+            op: '',
+            correctAnswer: 0,
+            displayStr: ''
+        };
+        let score = 0;
+        let totalQuestions = 0;
+        let timerInterval = null;
+        let secondsElapsed = 0;
+
+        // Audio Context setup for synthesized sounds
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Audio synthesizer helpers
+        function playCorrectSound() {
+            try {
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                osc1.type = 'sine';
+                osc2.type = 'triangle';
+                
+                osc1.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc1.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                osc1.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+                osc1.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3); // C6
+                
+                osc2.frequency.setValueAtTime(261.63, audioCtx.currentTime); // C4
+                osc2.frequency.setValueAtTime(329.63, audioCtx.currentTime + 0.1); // E4
+                osc2.frequency.setValueAtTime(392.00, audioCtx.currentTime + 0.2); // G4
+                osc2.frequency.setValueAtTime(523.25, audioCtx.currentTime + 0.3); // C5
+
+                gainNode.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+
+                osc1.connect(gainNode);
+                osc2.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc1.start();
+                osc2.start();
+                osc1.stop(audioCtx.currentTime + 0.6);
+                osc2.stop(audioCtx.currentTime + 0.6);
+            } catch(e) {
+                console.log("Audio not supported or interaction required first", e);
+            }
+        }
+
+        function playIncorrectSound() {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(80, audioCtx.currentTime + 0.4);
+
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.5);
+            } catch(e) {
+                console.log("Audio not supported", e);
+            }
+        }
+
+        // Configuration Button Selectors
+        function selectOperation(op, btn) {
+            selectedOp = op;
+            document.querySelectorAll('.op-btn').forEach(b => {
+                b.classList.remove('border-blue-500', 'bg-blue-50', 'text-blue-700');
+                b.classList.add('border-slate-200', 'text-slate-700', 'bg-white');
+            });
+            btn.classList.add('border-blue-500', 'bg-blue-50', 'text-blue-700');
+            btn.classList.remove('border-slate-200', 'text-slate-700', 'bg-white');
+            hideWarning();
+        }
+
+        function selectDifficulty(diff, btn) {
+            selectedDiff = diff;
+            document.querySelectorAll('.diff-btn').forEach(b => {
+                b.classList.remove('border-green-500', 'bg-green-50', 'border-amber-500', 'bg-amber-50', 'border-red-500', 'bg-red-50', 'text-slate-900');
+                b.classList.add('border-slate-200', 'text-slate-700', 'bg-white');
+            });
+            let accentBorder = 'border-blue-500', accentBg = 'bg-blue-50';
+            if (diff === 'easy') { accentBorder = 'border-green-500'; accentBg = 'bg-green-50'; }
+            if (diff === 'average') { accentBorder = 'border-amber-500'; accentBg = 'bg-amber-50'; }
+            if (diff === 'difficult') { accentBorder = 'border-red-500'; accentBg = 'bg-red-50'; }
+
+            btn.classList.add(accentBorder, accentBg, 'text-slate-900');
+            btn.classList.remove('border-slate-200', 'text-slate-700', 'bg-white');
+            hideWarning();
+        }
+
+        function hideWarning() {
+            document.getElementById('validation-warning').classList.add('hidden');
+        }
+
+        // Launch Drill Engine
+        function startDrill() {
+            if (!selectedOp || !selectedDiff) {
+                document.getElementById('validation-warning').classList.remove('hidden');
+                return;
+            }
+
+            // UI Transitions
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('drill-page').classList.remove('hidden');
+
+            // Reset scores & timers
+            score = 0;
+            totalQuestions = 0;
+            secondsElapsed = 0;
+            document.getElementById('score-display').innerText = `0 / 0`;
+            document.getElementById('timer-display').innerText = `0s`;
+            
+            // Set up badge labels
+            document.getElementById('badge-op').innerText = selectedOp === 'mixed' ? '🔀 Mixed' : selectedOp.toUpperCase();
+            document.getElementById('badge-diff').innerText = selectedDiff.toUpperCase();
+
+            // Clear any input, validation
+            document.getElementById('answer-input').value = '';
+            document.getElementById('answer-input').disabled = false;
+            document.getElementById('submit-btn').disabled = false;
+            document.getElementById('submit-btn').classList.remove('opacity-50');
+
+            // Show/Hide decimal disclaimer
+            if (selectedDiff === 'difficult' && (selectedOp === 'division' || selectedOp === 'mixed')) {
+                document.getElementById('decimal-indicator').classList.remove('hidden');
+            } else {
+                document.getElementById('decimal-indicator').classList.add('hidden');
+            }
+
+            // Start Timer
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                document.getElementById('timer-display').innerText = `${secondsElapsed}s`;
+            }, 1000);
+
+            // Generate first problem
+            generateProblem();
+            resetFeedback();
+            
+            // Auto focus input field
+            setTimeout(() => {
+                document.getElementById('answer-input').focus();
+            }, 100);
+        }
+
+        function goBackToLanding() {
+            clearInterval(timerInterval);
+            document.getElementById('landing-page').classList.remove('hidden');
+            document.getElementById('drill-page').classList.add('hidden');
+        }
+
+        // Generator of Mathematical Questions based on Level and KS4 standard
+        function generateProblem() {
+            let num1 = 0, num2 = 0;
+            let op = selectedOp;
+            if (op === 'mixed') {
+                const ops = ['addition', 'subtraction', 'multiplication', 'division'];
+                op = ops[Math.floor(Math.random() * ops.length)];
+            }
+
+            // Math engine generator logic based on difficulty settings
+            if (selectedDiff === 'easy') {
+                if (op === 'addition') {
+                    num1 = Math.floor(Math.random() * 90) + 10; // 10 to 99
+                    num2 = Math.floor(Math.random() * 90) + 10;
+                } else if (op === 'subtraction') {
+                    num1 = Math.floor(Math.random() * 90) + 10;
+                    num2 = Math.floor(Math.random() * (num1 - 10)) + 10; // Ensure positive result
+                } else if (op === 'multiplication') {
+                    num1 = Math.floor(Math.random() * 11) + 5; // 5 to 15
+                    num2 = Math.floor(Math.random() * 12) + 2; // 2 to 13
+                } else if (op === 'division') {
+                    num2 = Math.floor(Math.random() * 11) + 5; // divisor 5 to 15
+                    let tempAns = Math.floor(Math.random() * 11) + 2; // answer 2 to 12
+                    num1 = num2 * tempAns; // perfect dividend
+                }
+            } 
+            else if (selectedDiff === 'average') {
+                if (op === 'addition') {
+                    num1 = Math.floor(Math.random() * 800) + 100; // 100 to 899
+                    num2 = Math.floor(Math.random() * 90) + 10; // 10 to 99
+                } else if (op === 'subtraction') {
+                    num1 = Math.floor(Math.random() * 800) + 100;
+                    num2 = Math.floor(Math.random() * 90) + 10;
+                    if (num1 < num2) { [num1, num2] = [num2, num1]; }
+                } else if (op === 'multiplication') {
+                    num1 = Math.floor(Math.random() * 40) + 11; // 11 to 50
+                    num2 = Math.floor(Math.random() * 15) + 6;  // 6 to 20
+                } else if (op === 'division') {
+                    num2 = Math.floor(Math.random() * 15) + 6; // divisor 6 to 20
+                    let tempAns = Math.floor(Math.random() * 15) + 5; // ans 5 to 19
+                    num1 = num2 * tempAns;
+                }
+            } 
+            else if (selectedDiff === 'difficult') {
+                // Incorporate signed numbers and decimal operations suitable for KS4
+                const signChance1 = Math.random() > 0.5 ? -1 : 1;
+                const signChance2 = Math.random() > 0.5 ? -1 : 1;
+
+                if (op === 'addition') {
+                    const isDecimal = Math.random() > 0.4;
+                    if (isDecimal) {
+                        num1 = parseFloat((Math.random() * 40 - 20).toFixed(1));
+                        num2 = parseFloat((Math.random() * 40 - 20).toFixed(1));
+                    } else {
+                        num1 = (Math.floor(Math.random() * 150) + 20) * signChance1;
+                        num2 = (Math.floor(Math.random() * 150) + 20) * signChance2;
+                    }
+                } else if (op === 'subtraction') {
+                    const isDecimal = Math.random() > 0.4;
+                    if (isDecimal) {
+                        num1 = parseFloat((Math.random() * 40 - 20).toFixed(1));
+                        num2 = parseFloat((Math.random() * 40 - 20).toFixed(1));
+                    } else {
+                        num1 = (Math.floor(Math.random() * 150) + 20) * signChance1;
+                        num2 = (Math.floor(Math.random() * 150) + 20) * signChance2;
+                    }
+                } else if (op === 'multiplication') {
+                    const isDecimal = Math.random() > 0.5;
+                    if (isDecimal) {
+                        num1 = parseFloat((Math.random() * 10 + 1.1).toFixed(1)); // e.g. 1.1 to 11.0
+                        num2 = Math.floor(Math.random() * 12) + 4; // integer 4 to 15
+                        if (Math.random() > 0.5) num1 *= -1;
+                    } else {
+                        num1 = (Math.floor(Math.random() * 30) + 10) * signChance1;
+                        num2 = (Math.floor(Math.random() * 25) + 5) * signChance2;
+                    }
+                } else if (op === 'division') {
+                    // Decimals or non-perfect fractions
+                    const isDecimalDiv = Math.random() > 0.5;
+                    if (isDecimalDiv) {
+                        num2 = parseFloat((Math.random() * 4 + 0.5).toFixed(1)); // divisors like 0.5, 1.2, etc.
+                        let tempAns = Math.floor(Math.random() * 10) + 3;
+                        num1 = parseFloat((num2 * tempAns).toFixed(2));
+                    } else {
+                        num2 = Math.floor(Math.random() * 18) + 3;
+                        num1 = Math.floor(Math.random() * 180) + 20; // may have a decimal remainder
+                    }
+                }
+            }
+
+            // Calculate precise mathematical answer
+            let ans = 0;
+            let opSymbol = '';
+
+            switch(op) {
+                case 'addition':
+                    ans = num1 + num2;
+                    opSymbol = '+';
+                    break;
+                case 'subtraction':
+                    ans = num1 - num2;
+                    opSymbol = '-';
+                    break;
+                case 'multiplication':
+                    ans = num1 * num2;
+                    opSymbol = '×';
+                    break;
+                case 'division':
+                    ans = num1 / num2;
+                    opSymbol = '÷';
+                    break;
+            }
+
+            // For divisions, handle floating point issues and round to 2 decimal places if needed
+            if (op === 'division') {
+                ans = Math.round((ans + Number.EPSILON) * 100) / 100;
+            } else {
+                // Ensure floating point precision cleanup (e.g. 1.2 + 1.1 doesn't display 2.3000000000004)
+                ans = Math.round((ans + Number.EPSILON) * 100) / 100;
+            }
+
+            // Format formula displays nicely (especially wrapping negative integers in parentheses)
+            let n1_str = num1 < 0 ? `(${num1})` : `${num1}`;
+            let n2_str = num2 < 0 ? `(${num2})` : `${num2}`;
+
+            currentQuestion = {
+                num1: num1,
+                num2: num2,
+                op: op,
+                correctAnswer: ans,
+                displayStr: `${n1_str} ${opSymbol} ${n2_str} = ?`
+            };
+
+            document.getElementById('equation-display').innerText = currentQuestion.displayStr;
+        }
+
+        // Reset output prompt messages
+        function resetFeedback() {
+            const fbZone = document.getElementById('feedback-zone');
+            fbZone.innerHTML = `<div id="feedback-placeholder" class="text-slate-400 italic text-sm">I-type ang iyong sagot at i-click ang Submit o pindutin ang Enter.</div>`;
+        }
+
+        // Evaluator of User answers
+        function handleAnswerSubmit(e) {
+            e.preventDefault();
+            const inputField = document.getElementById('answer-input');
+            const userAnswerRaw = inputField.value.trim();
+
+            if (userAnswerRaw === '') return;
+
+            // Parse numeric input
+            const userAnswer = parseFloat(userAnswerRaw);
+
+            // Double check if answer matches correct answer
+            const isCorrect = Math.abs(userAnswer - currentQuestion.correctAnswer) < 0.005;
+
+            totalQuestions++;
+
+            if (isCorrect) {
+                score++;
+                triggerCorrectResponse();
+            } else {
+                triggerWrongResponse();
+            }
+
+            // Update display board
+            document.getElementById('score-display').innerText = `${score} / ${totalQuestions}`;
+
+            // Lock submission until user chooses 'Next'
+            inputField.disabled = true;
+            document.getElementById('submit-btn').disabled = true;
+            document.getElementById('submit-btn').classList.add('opacity-50');
+
+            // Auto focus on next button
+            setTimeout(() => {
+                document.getElementById('next-btn').focus();
+            }, 100);
+        }
+
+        // Correct Answer Motivators
+        const positivePhrases = [
+            "Very Good! 🎉",
+            "Excellent! ⭐",
+            "Outstanding! 🏆",
+            "Brilliant! 💡",
+            "Fantastic! 🚀",
+            "Superb Work! 👏",
+            "Perfect Score! 🌟",
+            "Incredible Math Power! 💪"
+        ];
+
+        function triggerCorrectResponse() {
+            playCorrectSound();
+            fireConfetti();
+
+            // Speak out motivation text
+            const randomPhrase = positivePhrases[Math.floor(Math.random() * positivePhrases.length)];
+            speakMotivation(randomPhrase.replace(/[^a-zA-Z! ]/g, ''));
+
+            // Visual celebration indicator
+            const fbZone = document.getElementById('feedback-zone');
+            fbZone.innerHTML = `
+                <div class="animate-bounce flex flex-col items-center">
+                    <span class="text-emerald-600 font-extrabold text-3xl font-kids">${randomPhrase}</span>
+                    <span class="text-xs text-emerald-500 font-bold mt-1">Ang tamang sagot ay ${currentQuestion.correctAnswer}!</span>
+                </div>
+            `;
+        }
+
+        function triggerWrongResponse() {
+            playIncorrectSound();
+            
+            // Visual failure feedback indicator
+            const fbZone = document.getElementById('feedback-zone');
+            fbZone.innerHTML = `
+                <div class="animate-pulse flex flex-col items-center">
+                    <span class="text-red-500 font-extrabold text-3xl font-kids">Subukan muli! ❌</span>
+                    <span class="text-xs text-red-400 font-bold mt-1">Ang tamang sagot ay <span class="bg-red-100 text-red-700 px-1.5 py-0.5 rounded text-sm">${currentQuestion.correctAnswer}</span></span>
+                </div>
+            `;
+        }
+
+        // Voice TTS motivation helper
+        function speakMotivation(phrase) {
+            if ('speechSynthesis' in window) {
+                // Cancel any pending speech
+                window.speechSynthesis.cancel();
+                const speech = new SpeechSynthesisUtterance(phrase);
+                speech.lang = 'en-US';
+                speech.rate = 1.1;
+                speech.pitch = 1.2;
+                window.speechSynthesis.speak(speech);
+            }
+        }
+
+        // Next item transition logic
+        function nextQuestion() {
+            const inputField = document.getElementById('answer-input');
+            inputField.disabled = false;
+            inputField.value = '';
+            document.getElementById('submit-btn').disabled = false;
+            document.getElementById('submit-btn').classList.remove('opacity-50');
+
+            generateProblem();
+            resetFeedback();
+
+            setTimeout(() => {
+                inputField.focus();
+            }, 50);
+        }
+
+        // ================= CONFETTI SCRIPT (Pure HTML5 Canvas-based to ensure 100% offline compatibility) =================
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let pieces = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class ConfettiPiece {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -100 - 20;
+                this.size = Math.random() * 8 + 6;
+                this.color = `hsl(${Math.random() * 360}, 90%, 55%)`;
+                this.speedY = Math.random() * 4 + 4;
+                this.speedX = Math.random() * 4 - 2;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 10 - 5;
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                ctx.restore();
+            }
+        }
+
+        function triggerConfettiBurst() {
+            pieces = [];
+            for (let i = 0; i < 70; i++) {
+                pieces.push(new ConfettiPiece());
+            }
+        }
+
+        function updateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let active = false;
+
+            pieces.forEach((piece) => {
+                piece.update();
+                piece.draw();
+                if (piece.y < canvas.height) {
+                    active = true;
+                }
+            });
+
+            if (active) {
+                animationFrameId = requestAnimationFrame(updateConfetti);
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        function fireConfetti() {
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+            triggerConfettiBurst();
+            updateConfetti();
+        }
+    </script>
+</body>
+</html>
